@@ -25,7 +25,13 @@ These links always point at the newest stable release; pre-releases such as `v0.
    scripts/package-macos.sh        # writes dist/Snipr.app and a .dmg
    ```
 2. **Install it.** Drag **Snipr** into **Applications**, or run `cp -R dist/Snipr.app /Applications/`.
-3. **Open it.** Unless the release was notarized (see [Signing and notarizing](#signing-and-notarizing-the-macos-release-optional)), macOS blocks the first launch, so **right-click Snipr → Open → Open**. A Snipr icon appears in the menu bar, and a "Snipr is running" toast confirms it started.
+3. **Open it.** Unless the release was notarized (see [Signing and notarizing](#signing-and-notarizing-the-macos-release-optional)), macOS blocks the first launch:
+   1. Open Snipr once. When macOS says it can't verify the app, click **Done** (or **OK**).
+   2. Go to **System Settings → Privacy & Security** (System Preferences → Security & Privacy before macOS 13), scroll down to the message about Snipr, and click **Open Anyway**. Confirm with your password.
+
+   (On macOS 14 and earlier, **right-click Snipr → Open → Open** also works. macOS 15 Sequoia removed that shortcut.)
+
+   A Snipr icon appears in the menu bar, and a "Snipr is running" toast confirms it started.
 4. **Allow screen access.** Press **⌘⇧2**. macOS asks for **Screen Recording** permission:
    1. Turn on **Snipr** in **System Settings → Privacy & Security → Screen & System Audio Recording**.
    2. Quit Snipr from its menu-bar icon.
@@ -231,7 +237,7 @@ The first three keep the same identity across rebuilds, so you grant permission 
 scripts/macos-setup-signing.sh   # creates "Snipr Local Code Signing" in your login keychain
 ```
 
-The local certificate is self-signed. It's only good for your own machine and isn't notarized, so if someone downloads the `.dmg` on another Mac, Gatekeeper blocks the first launch. They can right-click Snipr → **Open**, or run `xattr -dr com.apple.quarantine /Applications/Snipr.app`.
+The local certificate is self-signed. It's only good for your own machine and isn't notarized, so if someone downloads the `.dmg` on another Mac, Gatekeeper blocks the first launch. They can click **Open Anyway** in **System Settings → Privacy & Security** after the first attempt, or run `xattr -dr com.apple.quarantine /Applications/Snipr.app`.
 
 **Permission on but still failing?** Reset Snipr's entry and grant it again:
 
@@ -296,7 +302,7 @@ A few details:
 
 Without credentials the released macOS app is **ad-hoc signed**. That has two effects:
 
-- Users must right-click → **Open** the first time.
+- Users must allow it once in **System Settings → Privacy & Security → Open Anyway**.
 - They have to grant Screen Recording permission again after each update, because the app's identity changes.
 
 With an [Apple Developer Program](https://developer.apple.com/programs/) membership you can fix both. Add these repository secrets under **Settings → Secrets and variables → Actions**, and the workflow signs with your Developer ID (hardened runtime), notarizes and staples the `.dmg`:
