@@ -1,0 +1,39 @@
+[package]
+name = "snip"
+description = "Snip any text on your screen: hotkey, drag a box, text on the clipboard"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "snip"
+path = "src/main.rs"
+
+[dependencies]
+snip-core = { workspace = true }
+snip-ocr = { workspace = true }
+snip-capture = { workspace = true }
+snip-overlay = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+image = { workspace = true }
+clap = { workspace = true }
+rxing = { workspace = true }
+winit = { workspace = true }
+global-hotkey = { workspace = true }
+arboard = { workspace = true }
+notify-rust = { workspace = true }
+
+# Linux uses the D-Bus StatusNotifierItem tray backend, which needs no GTK.
+[target.'cfg(target_os = "linux")'.dependencies]
+tray-icon = { workspace = true, features = ["ksni"] }
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+tray-icon = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_UI_HiDpi", "Win32_System_Console"] }
+
+[dev-dependencies]
+rxing = { workspace = true, features = ["encoders"] }

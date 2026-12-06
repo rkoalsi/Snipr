@@ -1,0 +1,17 @@
+[package]
+name = "snip-ocr"
+description = "ocrs-based OCR engine for Snipr"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+snip-core = { workspace = true }
+anyhow = { workspace = true }
+image = { workspace = true }
+tracing = { workspace = true }
+ocrs = { workspace = true }
+rten = { workspace = true }
+directories = { workspace = true }
+ureq = { workspace = true }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }

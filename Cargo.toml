@@ -1,0 +1,44 @@
+[workspace]
+resolver = "2"
+members = ["crates/core", "crates/capture", "crates/ocr", "crates/overlay", "crates/app"]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+snip-core = { path = "crates/core" }
+snip-capture = { path = "crates/capture" }
+snip-ocr = { path = "crates/ocr" }
+snip-overlay = { path = "crates/overlay" }
+
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+imageproc = { version = "0.27", default-features = false }
+ocrs = "0.14"
+rten = "0.28"
+directories = "6"
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "gzip"] }
+xcap = "0.9"
+ashpd = { version = "0.14", default-features = false }
+winit = "0.30"
+softbuffer = "0.4"
+global-hotkey = "0.11"
+tray-icon = { version = "0.28", default-features = false }
+arboard = { version = "3", features = ["wayland-data-control"] }
+rxing = { version = "0.9", default-features = false, features = ["qrcode", "decoders", "encoding_rs"] }
+notify-rust = "4"
+clap = { version = "4", features = ["derive"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+opt-level = 3
+
+# OCR inference is unusably slow without optimisation, so optimise dependencies
+# even in debug builds. Our own crates stay unoptimised for fast rebuilds.
+[profile.dev.package."*"]
+opt-level = 3

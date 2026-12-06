@@ -1,0 +1,22 @@
+[package]
+name = "snip-overlay"
+description = "Freeze-frame area selector for Snipr (winit + softbuffer)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+snip-core = { workspace = true }
+snip-capture = { workspace = true }
+anyhow = { workspace = true }
+image = { workspace = true }
+tracing = { workspace = true }
+winit = { workspace = true }
+softbuffer = { workspace = true }
+ab_glyph = "0.2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Dwm"] }

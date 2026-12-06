@@ -1,0 +1,11 @@
+[package]
+name = "snip-core"
+description = "Core types, preprocessing and text layout for Snipr"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+image = { workspace = true }
+imageproc = { workspace = true }
