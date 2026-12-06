@@ -40,12 +40,13 @@ impl Tray {
         let builder = TrayIconBuilder::new()
             .with_menu(Box::new(menu))
             .with_tooltip(format!("Snipr {}", snip_core::VERSION));
-        // macOS tints template icons to match the menu bar.
-        let builder = if cfg!(target_os = "macos") {
-            builder.with_icon_templated(icon)
-        } else {
-            builder.with_icon(icon)
-        };
+        // macOS tints template icons to match the menu bar. `with_icon_templated`
+        // only exists in the macOS build of tray-icon, so this must be a
+        // compile-time `#[cfg]`, not a `cfg!()` branch.
+        #[cfg(target_os = "macos")]
+        let builder = builder.with_icon_templated(icon);
+        #[cfg(not(target_os = "macos"))]
+        let builder = builder.with_icon(icon);
         let icon = builder.build().context("creating the tray icon")?;
         Ok(Self { _icon: icon, status, join })
     }
