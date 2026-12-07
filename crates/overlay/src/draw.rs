@@ -76,6 +76,11 @@ pub fn fill_rounded_rect(
     alpha: u8,
 ) {
     let (x0, y0, w, h) = r;
+    if w <= 0 || h <= 0 {
+        return;
+    }
+    // A radius over half the box would make the clamp below panic (min > max).
+    let radius = radius.min(w as f32 / 2.0).min(h as f32 / 2.0).max(0.0);
     for y in y0.max(0)..(y0 + h).min(height as i32) {
         for x in x0.max(0)..(x0 + w).min(stride as i32) {
             // Distance outside the rounded corner, for anti-aliasing.
@@ -207,6 +212,15 @@ mod tests {
         assert_eq!(dim(0xFFFFFF), pack(114, 114, 114));
         assert_eq!(blend(0x000000, 0xFFFFFF, 255), 0xFFFFFF);
         assert_eq!(blend(0x000000, 0xFFFFFF, 0), 0x000000);
+    }
+
+    #[test]
+    fn rounded_rect_tolerates_oversized_radius() {
+        let mut buf = vec![0u32; 20 * 10];
+        // Radius bigger than half the box used to panic in f32::clamp.
+        fill_rounded_rect(&mut buf, 20, 10, (2, 2, 6, 4), 50.0, 0xFFFFFF, 255);
+        fill_rounded_rect(&mut buf, 20, 10, (2, 2, 0, 4), 3.0, 0xFFFFFF, 255);
+        assert_ne!(buf[5 * 20 + 5], 0);
     }
 
     #[test]

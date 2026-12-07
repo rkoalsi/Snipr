@@ -47,6 +47,11 @@ impl EngineSlot {
         slot
     }
 
+    /// True once loading has finished with an error.
+    pub fn failed(&self) -> bool {
+        matches!(self.0.get(), Some(Err(_)))
+    }
+
     pub fn get(&self) -> Result<SharedEngine> {
         self.0.wait().clone().map_err(|e| anyhow!("OCR engine failed to load: {e}"))
     }

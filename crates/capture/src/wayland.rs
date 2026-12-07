@@ -37,14 +37,24 @@ fn file_uri_to_path(uri: &str) -> Result<std::path::PathBuf> {
     Ok(percent_decode(rest).into())
 }
 
+/// Decode `%XX` escapes. Works on bytes, so a `%` followed by non-ASCII text
+/// can't split a UTF-8 character (slicing the `&str` there would panic).
 fn percent_decode(s: &str) -> String {
+    fn hex(b: u8) -> Option<u8> {
+        match b {
+            b'0'..=b'9' => Some(b - b'0'),
+            b'a'..=b'f' => Some(b - b'a' + 10),
+            b'A'..=b'F' => Some(b - b'A' + 10),
+            _ => None,
+        }
+    }
     let bytes = s.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
     while i < bytes.len() {
         if bytes[i] == b'%' && i + 2 < bytes.len() {
-            if let Ok(v) = u8::from_str_radix(&s[i + 1..i + 3], 16) {
-                out.push(v);
+            if let (Some(hi), Some(lo)) = (hex(bytes[i + 1]), hex(bytes[i + 2])) {
+                out.push(hi << 4 | lo);
                 i += 3;
                 continue;
             }
@@ -63,5 +73,16 @@ mod tests {
             super::file_uri_to_path("file:///home/me/Pictures/Screenshot%20from%202026.png").unwrap(),
             std::path::PathBuf::from("/home/me/Pictures/Screenshot from 2026.png")
         );
+    }
+
+    #[test]
+    fn percent_decoding_edge_cases() {
+        use super::percent_decode;
+        assert_eq!(percent_decode("a%20b%20"), "a b ");
+        assert_eq!(percent_decode("caf%C3%A9"), "café");
+        // Malformed or truncated escapes are kept as-is, and never panic.
+        assert_eq!(percent_decode("%zz%4"), "%zz%4");
+        assert_eq!(percent_decode("%é%aé"), "%é%aé");
+        assert_eq!(percent_decode("%"), "%");
     }
 }

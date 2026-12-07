@@ -165,6 +165,35 @@ pub fn toast_fade_out(window: &Window) -> bool {
     false
 }
 
+/// Window attributes for a panel (the shortcut recorder): a focusable,
+/// borderless card styled like the toasts.
+pub fn panel_attributes(attrs: WindowAttributes) -> WindowAttributes {
+    #[cfg(target_os = "macos")]
+    {
+        use winit::platform::macos::WindowAttributesExtMacOS;
+        attrs.with_transparent(true).with_has_shadow(true)
+    }
+    #[cfg(not(target_os = "macos"))]
+    attrs
+}
+
+/// Platform styling once the panel window and its surface exist.
+#[allow(unused_variables)]
+pub fn panel_created(window: &Window, radius: f64) {
+    #[cfg(target_os = "macos")]
+    macos::style_panel(window, radius);
+    #[cfg(windows)]
+    windows::round_corners(window);
+}
+
+/// Before showing a panel: Snipr hides itself after each capture (to hand
+/// focus back), so bring it back or the panel can't take keyboard focus.
+#[allow(unused_variables)]
+pub fn panel_show(window: &Window) {
+    #[cfg(target_os = "macos")]
+    macos::unhide_app();
+}
+
 #[cfg(target_os = "macos")]
 mod macos {
     use objc2::runtime::AnyObject;
@@ -232,6 +261,26 @@ mod macos {
                 let _: () = msg_send![layer, setCornerRadius: radius];
                 let _: () = msg_send![layer, setMasksToBounds: true];
             }
+        }
+    }
+
+    pub fn style_panel(window: &Window, radius: f64) {
+        let Some((view, ns_window)) = handles(window) else { return };
+        unsafe {
+            let _: () = msg_send![ns_window, setLevel: STATUS_LEVEL];
+            let _: () = msg_send![ns_window, setCollectionBehavior: COLLECTION_BEHAVIOR];
+            let _: () = msg_send![view, setWantsLayer: true];
+            let layer: *mut AnyObject = msg_send![view, layer];
+            if !layer.is_null() {
+                let _: () = msg_send![layer, setCornerRadius: radius];
+                let _: () = msg_send![layer, setMasksToBounds: true];
+            }
+        }
+    }
+
+    pub fn unhide_app() {
+        unsafe {
+            let _: () = msg_send![app(), unhide: std::ptr::null_mut::<AnyObject>()];
         }
     }
 

@@ -18,8 +18,9 @@ on:
         description: "Existing tag to (re)build and publish, e.g. v0.2.0"
         required: true
 
+# Read-only by default; only the publish job can write (create the release).
 permissions:
-  contents: write
+  contents: read
 
 env:
   CARGO_TERM_COLOR: always
@@ -35,6 +36,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.TAG }}
+          persist-credentials: false
       - id: v
         name: Tag must match Cargo.toml
         run: |
@@ -57,16 +59,15 @@ jobs:
           - { name: linux, os: ubuntu-24.04 }
     runs-on: ${{ matrix.os }}
     env:
-      # Optional Developer ID signing + notarization (see README → Publishing a release).
-      MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
-      MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
-      NOTARY_APPLE_ID: ${{ secrets.NOTARY_APPLE_ID }}
-      NOTARY_TEAM_ID: ${{ secrets.NOTARY_TEAM_ID }}
-      NOTARY_PASSWORD: ${{ secrets.NOTARY_PASSWORD }}
+      # Optional Developer ID signing + notarization (see README → Publishing a
+      # release). Only this flag is job-wide; the secrets themselves are given
+      # to the two steps that need them, not to third-party actions.
+      HAS_MACOS_CERT: ${{ secrets.MACOS_CERTIFICATE_P12 != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.TAG }}
+          persist-credentials: false
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -84,7 +85,10 @@ jobs:
             libx11-dev libxi-dev libxtst-dev libxkbcommon-dev libdbus-1-dev
 
       - name: Import Developer ID certificate
-        if: runner.os == 'macOS' && env.MACOS_CERTIFICATE_P12 != ''
+        if: runner.os == 'macOS' && env.HAS_MACOS_CERT == 'true'
+        env:
+          MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
         run: |
           KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
           KEYCHAIN_PASSWORD=$(openssl rand -hex 16)
@@ -100,6 +104,10 @@ jobs:
 
       - name: Package (macOS, universal)
         if: runner.os == 'macOS'
+        env:
+          NOTARY_APPLE_ID: ${{ secrets.NOTARY_APPLE_ID }}
+          NOTARY_TEAM_ID: ${{ secrets.NOTARY_TEAM_ID }}
+          NOTARY_PASSWORD: ${{ secrets.NOTARY_PASSWORD }}
         run: |
           scripts/package-macos.sh --universal
           mkdir -p release
@@ -130,10 +138,13 @@ jobs:
     name: Publish release
     needs: [version, build]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.TAG }}
+          persist-credentials: false
 
       - uses: actions/download-artifact@v4
         with:

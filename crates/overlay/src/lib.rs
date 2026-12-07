@@ -9,9 +9,11 @@
 
 mod draw;
 mod platform;
+mod shortcut;
 mod text;
 mod toast;
 
+pub use shortcut::{preview_recorder, PreviewState, RecorderAction, ShortcutRecorder};
 pub use toast::{preview_toast, Tick, Toast, ToastKind, ToastSpec};
 
 use std::num::NonZeroU32;

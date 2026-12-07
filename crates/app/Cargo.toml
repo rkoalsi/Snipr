@@ -24,6 +24,7 @@ winit = { workspace = true }
 global-hotkey = { workspace = true }
 arboard = { workspace = true }
 notify-rust = { workspace = true }
+directories = { workspace = true }
 
 # Linux uses the D-Bus StatusNotifierItem tray backend, which needs no GTK.
 [target.'cfg(target_os = "linux")'.dependencies]

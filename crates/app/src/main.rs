@@ -8,11 +8,13 @@
 mod app;
 mod bench;
 mod engine;
+mod history;
 mod hotkey;
 mod output;
 mod pipeline;
 mod platform;
 mod qr;
+mod settings;
 mod tray;
 
 use std::path::PathBuf;
@@ -44,7 +46,8 @@ pub struct Cli {
 enum Command {
     /// Run in the background with a tray icon and a global hotkey (default).
     Daemon {
-        /// Global hotkey, e.g. "ctrl+shift+2" or "super+shift+2".
+        /// Global hotkey for this run, e.g. "ctrl+alt+t", "super+shift+2" or "f9".
+        /// Overrides the one chosen in the tray menu (Change Shortcut…).
         /// Default: Cmd+Shift+2 on macOS, Ctrl+Shift+2 elsewhere.
         #[arg(long)]
         hotkey: Option<String>,

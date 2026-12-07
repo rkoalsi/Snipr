@@ -14,4 +14,6 @@ ocrs = { workspace = true }
 rten = { workspace = true }
 directories = { workspace = true }
 ureq = { workspace = true }
+# SHA-256 of downloaded models (already built for rustls).
+ring = "0.17"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }

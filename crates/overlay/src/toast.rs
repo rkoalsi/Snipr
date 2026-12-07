@@ -62,22 +62,22 @@ const BODY_PX: f32 = 12.5;
 const LINE_GAP: f32 = 3.0;
 const MIN_W: f32 = 240.0;
 const MAX_W: f32 = 420.0;
-const RADIUS: f32 = 14.0;
+pub(crate) const RADIUS: f32 = 14.0;
 /// Distance from the bottom of the monitor (clears the Dock / taskbar).
 const BOTTOM_MARGIN: f32 = 120.0;
 const FADE: Duration = Duration::from_millis(250);
 
-struct Palette {
-    bg: u32,
-    border: u32,
-    title: u32,
-    body: u32,
+pub(crate) struct Palette {
+    pub bg: u32,
+    pub border: u32,
+    pub title: u32,
+    pub body: u32,
 }
 
-const DARK: Palette = Palette { bg: 0x2A2A2D, border: 0x46464B, title: 0xF5F5F7, body: 0xA9A9AF };
-const LIGHT: Palette = Palette { bg: 0xFFFFFF, border: 0xD9D9DE, title: 0x1D1D1F, body: 0x6E6E73 };
+pub(crate) const DARK: Palette = Palette { bg: 0x2A2A2D, border: 0x46464B, title: 0xF5F5F7, body: 0xA9A9AF };
+pub(crate) const LIGHT: Palette = Palette { bg: 0xFFFFFF, border: 0xD9D9DE, title: 0x1D1D1F, body: 0x6E6E73 };
 
-fn accent(kind: ToastKind, dark: bool) -> u32 {
+pub(crate) fn accent(kind: ToastKind, dark: bool) -> u32 {
     match (kind, dark) {
         (ToastKind::Success, true) => 0x30D158,
         (ToastKind::Success, false) => 0x28A745,

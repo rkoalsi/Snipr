@@ -1,8 +1,9 @@
-//! Render the overlay and toast designs to PNGs, without opening windows.
+//! Render the overlay, toast and shortcut-window designs to PNGs, without opening windows.
 //! `cargo run -p snip-overlay --example preview -- <screenshot.png> <out-dir>`
 
+use snip_core::keys::Mods;
 use snip_core::Rect;
-use snip_overlay::{preview_toast, ToastKind, ToastSpec};
+use snip_overlay::{preview_recorder, preview_toast, PreviewState, ToastKind, ToastSpec};
 
 fn main() -> anyhow::Result<()> {
     let mut args = std::env::args().skip(1);
@@ -28,6 +29,19 @@ fn main() -> anyhow::Result<()> {
         for dark in [true, false] {
             let file = format!("toast-{name}-{}.png", if dark { "dark" } else { "light" });
             preview_toast(spec, 2.0, dark).save(out.join(file))?;
+        }
+    }
+    let ctrl_alt = Mods { ctrl: true, alt: true, ..Mods::default() };
+    let cmd = Mods { meta: true, ..Mods::default() };
+    for dark in [true, false] {
+        let theme = if dark { "dark" } else { "light" };
+        let rejected =
+            PreviewState::Rejected(cmd, "KeyC", snip_core::keys::Rejection::NeedsModifiers.message());
+        for (name, state) in
+            [("idle", PreviewState::Idle), ("held", PreviewState::Held(ctrl_alt)), ("rejected", rejected)]
+        {
+            let img = preview_recorder("⇧⌘2", state, name == "idle", 2.0, dark);
+            img.save(out.join(format!("shortcut-{name}-{theme}.png")))?;
         }
     }
     println!("wrote previews to {}", out.display());

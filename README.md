@@ -69,9 +69,9 @@ These links always point at the newest stable release; pre-releases such as `v0.
 
 | OS | What to remove |
 | --- | --- |
-| **macOS** | Delete `/Applications/Snipr.app` and `~/Library/Caches/dev.snipr.Snipr`. |
-| **Windows** | Delete the Snipr folder, `%LOCALAPPDATA%\snipr`, and the `Snipr` shortcut in `shell:startup`. |
-| **Linux** | Delete `~/.local/bin/snip`, `~/.local/share/applications/snipr.desktop`, `~/.config/autostart/snipr.desktop`, `~/.local/share/icons/hicolor/1024x1024/apps/snipr.png` and `~/.cache/snipr`. |
+| **macOS** | Delete `/Applications/Snipr.app`, `~/Library/Caches/dev.snipr.Snipr` and `~/Library/Application Support/dev.snipr.Snipr`. |
+| **Windows** | Delete the Snipr folder, `%LOCALAPPDATA%\snipr`, `%APPDATA%\snipr`, and the `Snipr` shortcut in `shell:startup`. |
+| **Linux** | Delete `~/.local/bin/snip`, `~/.local/share/applications/snipr.desktop`, `~/.config/autostart/snipr.desktop`, `~/.local/share/icons/hicolor/1024x1024/apps/snipr.png`, `~/.cache/snipr` and `~/.config/snipr`. |
 
 ---
 
@@ -81,9 +81,11 @@ Snipr is a free, open-source alternative to TextSniper that works on every deskt
 - 🖥️ **Cross-platform:** macOS, Windows and Linux, including Wayland.
 - 🔒 **Private:** nothing leaves your machine. No accounts, no cloud, no telemetry.
 - 🔳 **QR codes:** decodes QR codes as well as text.
+- ⌨️ **Your shortcut:** change the hotkey from the tray menu.
+- 🕘 **Recent copies:** everything copied this session is one click away in the tray menu. It's kept in memory only.
 - 🧩 **Lightweight:** a single small binary that sits in your system tray.
 
-> **Status: proof of concept (v0.1.0).** It works end to end, but expect rough edges. See [Known limitations](#known-limitations).
+> **Status: proof of concept.** It works end to end, but expect rough edges. See [Known limitations](#known-limitations).
 
 ---
 
@@ -100,10 +102,11 @@ Snipr is a free, open-source alternative to TextSniper that works on every deskt
 - [Benchmarks](#benchmarks)
 - [Development](#development)
 - [Known limitations](#known-limitations)
+- [Security and privacy](#security-and-privacy)
 
 ## How it works
 
-1. Press the hotkey: **⌘⇧2** on macOS, **Ctrl+Shift+2** on Windows and Linux (X11).
+1. Press the hotkey: **⌘⇧2** on macOS, **Ctrl+Shift+2** on Windows and Linux (X11). You can [change it](#changing-the-shortcut).
 2. Snipr freezes the monitor under your cursor and dims it.
 3. Drag a box around the text. Crosshair guides help you line up the start, and the area you select stays bright, with its size shown next to it. **Esc** or right-click cancels.
 4. Let go. The text (or a QR code's contents) is on your clipboard.
@@ -128,10 +131,45 @@ capture monitor ─► overlay selection ─► crop ─► greyscale / invert d
 
 | Item | What it does |
 | --- | --- |
-| **Snipr 0.1.0** | Version, plus status while the OCR model loads |
+| **Snipr** *version* | Version, plus status while the OCR model loads |
 | **Capture Text** ⌘⇧2 | Start a capture (same as the hotkey) |
-| **Join Lines into a Paragraph** | Toggle: merge lines into one paragraph instead of keeping line breaks |
+| **Recent Copies** ▸ | Everything Snipr copied this session, newest first. Click one to copy it again; **Clear History** empties the list |
+| **Join Lines into a Paragraph** | Toggle: merge lines into one paragraph instead of keeping line breaks (remembered) |
+| **Change Shortcut…** | Record a new capture shortcut (not shown on Wayland) |
 | **Quit Snipr** | Exit |
+
+### Changing the shortcut
+
+Choose **Change Shortcut…** in the tray menu and press the keys you want. Snipr saves the new shortcut and uses it from then on. **Reset to Default** goes back to ⌘⇧2 / Ctrl+Shift+2, and **Esc** or **Cancel** keeps the current one.
+
+So the shortcut can't get in the way of normal typing:
+
+- Most keys need **two modifiers**, at least one of them not Shift: ⌃⌥T, ⇧⌘2, Ctrl+Alt+T or Ctrl+Shift+Space all work, but ⌘C or Shift+T don't.
+- **F1–F24**, Print Screen, Pause, Scroll Lock, Insert and Help work on their own or with any modifiers.
+- **Esc** can't be used; it cancels captures.
+
+If another app already uses the combination, Snipr says so and you can try another. Shortcuts the system grabs first (for example ⌘⇧3 on macOS or most Win-key combinations on Windows) never reach Snipr, so nothing happens when you press them in the recorder.
+
+### Recent copies
+
+**Recent Copies** keeps the last 50 things Snipr copied (text and QR codes), newest first. Copying the same text twice moves it to the top instead of adding it again. The list lives **in memory only**: it's never written to disk, and it's gone when Snipr quits or you choose **Clear History**.
+
+### Settings file
+
+The shortcut and the Join Lines toggle are saved in a small text file, which you can also edit by hand:
+
+| OS | File |
+| --- | --- |
+| macOS | `~/Library/Application Support/dev.snipr.Snipr/settings.conf` |
+| Windows | `%APPDATA%\snipr\Snipr\config\settings.conf` |
+| Linux | `~/.config/snipr/settings.conf` |
+
+```
+hotkey = control+alt+KeyT
+join_lines = true
+```
+
+Unknown keys or bad values are ignored with a warning, and a shortcut that breaks the rules above falls back to the default. `snip daemon --hotkey …` overrides the saved shortcut for that run.
 
 ### Command line
 
@@ -151,7 +189,7 @@ Global options:
   -V, --version             print the version
 ```
 
-Hotkeys use `global-hotkey` syntax: modifiers `ctrl`, `shift`, `alt`, `super`/`cmd` and a key such as `2`, `T` or `F9`, joined with `+`.
+Hotkeys use `global-hotkey` syntax: modifiers `ctrl`, `shift`, `alt`, `super`/`cmd` and a key such as `2`, `T` or `F9`, joined with `+`. They follow the same rules as [Change Shortcut](#changing-the-shortcut), so `--hotkey ctrl+c` is refused.
 
 Environment variables:
 
@@ -159,6 +197,7 @@ Environment variables:
 | --- | --- |
 | `SNIP_TIMINGS=1` | Print per-stage timings in release builds (always on in debug builds) |
 | `SNIP_MODEL_DIR=/path` | Load and download the OCR models here instead of the cache directory |
+| `SNIP_CONFIG_DIR=/path` | Read and write `settings.conf` here instead of the config directory |
 | `RUST_LOG=debug` | Standard `tracing` log filter |
 
 ## Building from source
@@ -430,7 +469,17 @@ Both are faster and more accurate than a CPU model, and they support many more l
   - If a toast window can't be created, Snipr falls back to a system notification. Errors are always printed to stderr too.
 - **Mixed-DPI setups.** These are handled for each monitor, but they were only tested on a single Retina display during the POC. **Windows and Linux builds are verified by CI only** and haven't been tried interactively.
 - **Unsigned by default.** Releases are unsigned unless you add Apple Developer credentials (macOS); Windows and Linux packages are always unsigned.
-- **Not included in the POC:** settings UI, auto-update, installers (MSI, .deb, Flatpak), text-to-speech, launch-at-login toggle.
+- **Not included in the POC:** a full settings window, auto-update, installers (MSI, .deb, Flatpak), text-to-speech, launch-at-login toggle.
+
+## Security and privacy
+
+- **No network use except one download.** On first run Snipr downloads its two OCR models (about 12 MB) over HTTPS from the `ocrs` project's bucket. Each file is checked against a SHA-256 hash built into Snipr, and a file that doesn't match is deleted, never loaded. Downloads time out instead of hanging. Nothing else ever goes over the network.
+- **Screenshots stay in memory.** The frozen screen lives in memory while you select and is dropped right after. On Wayland, the portal writes a temporary file, which Snipr deletes as soon as it has read it.
+- **Copied text stays in memory.** Recent Copies is never written to disk, and the logs record only how many characters were copied, never the text.
+- **Settings are plain text.** The settings file holds only the shortcut and the Join Lines toggle. Snipr ignores oversized or malformed files rather than failing.
+- **Release builds** come from GitHub Actions. The signing secrets are visible only to the two steps that sign and notarize, and only the final publish job can write to the repository.
+
+Found a security problem? Please open a private report under the repository's **Security** tab rather than a public issue.
 
 ## License
 

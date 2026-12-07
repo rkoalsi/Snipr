@@ -3,6 +3,7 @@
 
 pub mod engine;
 pub mod geom;
+pub mod keys;
 pub mod layout;
 pub mod preprocess;
 pub mod timing;
